@@ -287,6 +287,8 @@ _DSA_IMPL_T: TypeAlias = Literal[
 class DeepseekSparseAttnBackend(
     DeepseekSparseAttnBackendMTPPrecomputeMixin, AttentionBackend
 ):
+    supports_dsa_indexer: bool = True
+
     def __init__(
         self,
         model_runner: ModelRunner,

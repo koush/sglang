@@ -145,6 +145,10 @@ class TboAttnBackend(AttentionBackend):
     def get_indexer_metadata(self, layer_id: int, forward_batch: "ForwardBatch"):
         return self.primary.get_indexer_metadata(layer_id, forward_batch)
 
+    @property
+    def supports_dsa_indexer(self) -> bool:
+        return self.primary.supports_dsa_indexer
+
 
 def _build_tbo_child_replay_fb_view(
     fb_view,

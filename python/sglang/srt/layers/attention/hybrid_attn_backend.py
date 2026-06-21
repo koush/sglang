@@ -25,6 +25,13 @@ class HybridAttnBackend(AttentionBackend):
         self.token_to_kv_pool = model_runner.token_to_kv_pool
         self.req_to_token_pool = model_runner.req_to_token_pool
 
+    @property
+    def supports_dsa_indexer(self) -> bool:
+        return (
+            self.prefill_backend.supports_dsa_indexer
+            or self.decode_backend.supports_dsa_indexer
+        )
+
     def _select_backend(self, forward_mode: ForwardMode) -> AttentionBackend:
         """
         Select the appropriate attention backend based on the forward mode.

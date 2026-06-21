@@ -1339,6 +1339,15 @@ class Indexer(MultiPlatformOp):
         # a tuple like (x_fp8, x_scale[, y]). Use `x_meta` for shape/device queries.
         x_meta = x[0] if isinstance(x, tuple) else x
 
+        # Backends that never support the indexer (e.g. dense flashinfer on
+        # sm120, where DSA-config models fall back to dense attention) always
+        # return None from get_indexer_metadata(). Bail out here regardless
+        # of piecewise mode -- supports_dsa_indexer is a constant for the
+        # backend instance, so checking it doesn't create a Dynamo guard on
+        # forward_metadata identity (unlike get_indexer_metadata() itself).
+        if not get_attn_backend().supports_dsa_indexer:
+            return None
+
         # In piecewise CUDA graph mode, metadata is fetched inside custom ops via get_tc_piecewise_forward_context() to
         # prevent Dynamo from guarding on forward_metadata identity (which changes each
         # replay when init_forward_metadata creates a new ForwardMetadata object).

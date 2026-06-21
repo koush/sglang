@@ -238,6 +238,13 @@ class AttentionBackend(ABC):
         """Check if the current backend supports triton."""
         return True
 
+    # Whether get_indexer_metadata() can ever return non-None for this
+    # backend. Unlike get_indexer_metadata() itself, this is a constant for
+    # the lifetime of the backend instance, so it's safe to read inside
+    # tc_piecewise CUDA graph tracing without guarding on forward_metadata
+    # identity (which changes every replay).
+    supports_dsa_indexer: bool = False
+
     def get_indexer_metadata(
         self,
         layer_id: int,
